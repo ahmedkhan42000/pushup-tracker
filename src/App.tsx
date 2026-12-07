@@ -4,6 +4,7 @@ import { Gym } from './screens/Gym'
 import { Settings } from './screens/Settings'
 import { Stats } from './screens/Stats'
 import { Today } from './screens/Today'
+import { CloudSync } from './sync'
 
 const VALID: Tab[] = ['today', 'gym', 'stats', 'settings']
 
@@ -36,6 +37,7 @@ export default function App() {
         {tab === 'settings' && <Settings />}
       </main>
       <TabBar active={tab} onChange={go} />
+      <CloudSync />
     </div>
   )
 }

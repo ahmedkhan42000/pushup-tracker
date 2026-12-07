@@ -1386,3 +1386,57 @@ button svg {
   align-items: center;
   gap: 8px;
 }
+
+/* ---------- Cloud card ---------- */
+
+.sync-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.sync-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--track);
+  flex: none;
+}
+
+.sync-line--ok .sync-dot { background: #3aa30f; }
+.sync-line--syncing .sync-dot { background: var(--blue); animation: blink 1s infinite; }
+.sync-line--offline .sync-dot { background: #f0a500; }
+.sync-line--error { color: #d92d20; }
+.sync-line--error .sync-dot { background: #d92d20; }
+
+.keyrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.keyrow code {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 10px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.keyrow .search {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.keyrow .btn {
+  flex: none;
+}

@@ -53,6 +53,8 @@ export interface Settings {
   freezesPerMonth: number
   /** Target changes over time, so old days are judged by the target they had. */
   targetHistory?: Array<{ from: string; target: number }>
+  /** Secret key that links this phone to its cloud copy (widget, reminders, backup). */
+  syncKey?: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {

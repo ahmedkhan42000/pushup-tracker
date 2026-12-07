@@ -198,16 +198,6 @@ describe('Settings page', () => {
     await waitFor(async () => expect((await db.settings.get('main'))?.dailyTarget).toBe(105))
   })
 
-  it('reminder times can be added and removed', async () => {
-    const user = userEvent.setup()
-    history.replaceState(null, '', '/#settings')
-    render(<App />)
-    await user.click(await screen.findByRole('button', { name: '+ Add time' }))
-    await waitFor(async () => expect((await db.settings.get('main'))?.reminderTimes).toHaveLength(4))
-    await user.click(screen.getByRole('button', { name: 'Remove reminder at 12:00' }))
-    await waitFor(async () => expect((await db.settings.get('main'))?.reminderTimes).toEqual(['17:00', '20:00', '21:00']))
-  })
-
   it('clear history asks first and does nothing if cancelled', async () => {
     const user = userEvent.setup()
     const { addPushups } = await import('./actions')

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { clearHistory, exportData, importData, setDailyTarget, updateSettings } from '../actions'
 import { useSettings } from '../hooks'
 import { dayKey } from '../lib/date'
+import { CloudCard } from './CloudCard'
 
 function Stepper({ value, onChange, step, min, max }: { value: number; onChange: (n: number) => void; step: number; min: number; max: number }) {
   return (
@@ -26,8 +27,6 @@ export function Settings() {
     setMsg(text)
     window.setTimeout(() => setMsg(null), 3000)
   }
-
-  const setTimes = (times: string[]) => updateSettings({ reminderTimes: [...times].sort() })
 
   const doExport = async () => {
     const json = await exportData()
@@ -87,42 +86,7 @@ export function Settings() {
         </div>
       </div>
 
-      <div className="card">
-        <h2 className="card__title">Reminder times</h2>
-        <p className="empty">
-          You'll get a reminder at these times only if you're behind your target. They switch on once the app is
-          installed on your iPhone (last setup step).
-        </p>
-        <ul className="times">
-          {settings.reminderTimes.map((t, i) => (
-            <li key={`${t}-${i}`}>
-              <input
-                type="time"
-                value={t}
-                aria-label={`Reminder ${i + 1}`}
-                onChange={(e) => {
-                  const next = [...settings.reminderTimes]
-                  next[i] = e.target.value
-                  void setTimes(next)
-                }}
-              />
-              <button
-                type="button"
-                className="icon-btn icon-btn--soft"
-                aria-label={`Remove reminder at ${t}`}
-                onClick={() => setTimes(settings.reminderTimes.filter((_, j) => j !== i))}
-              >
-                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {settings.reminderTimes.length < 6 && (
-          <button type="button" className="btn btn--soft btn--sm" onClick={() => setTimes([...settings.reminderTimes, '21:00'])}>
-            + Add time
-          </button>
-        )}
-      </div>
+      <CloudCard />
 
       <div className="card">
         <h2 className="card__title">Backup</h2>

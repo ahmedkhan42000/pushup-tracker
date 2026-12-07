@@ -79,7 +79,8 @@ const checks: Record<string, (r: Record<string, unknown>) => boolean> = {
       (Array.isArray(r.targetHistory) &&
         r.targetHistory.every(
           (h) => isObj(h) && (h.from === '0000-00-00' || isDay(h.from)) && isInt(h.target, LIMITS.target.min, LIMITS.target.max),
-        ))),
+        ))) &&
+    (r.syncKey === undefined || (typeof r.syncKey === 'string' && /^[0-9a-f-]{36}$/i.test(r.syncKey))),
 }
 
 /** Only copy known fields, so a tampered file can't smuggle extra data in. */
@@ -89,7 +90,7 @@ const pick: Record<string, string[]> = {
   gymSets: ['id', 'sessionId', 'exerciseId', 'ts', 'reps', 'weight'],
   exercises: ['id', 'name', 'category', 'custom'],
   templates: ['id', 'name', 'exerciseIds'],
-  settings: ['id', 'dailyTarget', 'reminderTimes', 'gymWeeklyGoal', 'freezesPerMonth', 'targetHistory'],
+  settings: ['id', 'dailyTarget', 'reminderTimes', 'gymWeeklyGoal', 'freezesPerMonth', 'targetHistory', 'syncKey'],
 }
 
 export interface BackupData {
