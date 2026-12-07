@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { db, DEFAULT_SETTINGS, type PushupSet, type Settings } from './db'
 import { addDays, dayKey, fromDayKey } from './lib/date'
+import { currentStreak, dailyTotals } from './lib/stats'
 
 /**
  * Today's day key. Rolls over at midnight and when the app comes back to the
@@ -58,29 +59,27 @@ export interface PushupStats {
 }
 
 /** Streak, best day and this-week total. */
-export function usePushupStats(today: string, target: number): PushupStats {
+export function usePushupStats(today: string, settings: Settings): PushupStats {
   return (
     useLiveQuery(async () => {
-      const byDay = new Map<string, number>()
-      await db.pushupSets.each((s) => byDay.set(s.day, (byDay.get(s.day) ?? 0) + s.count))
-      const total = (d: string) => byDay.get(d) ?? 0
-
-      // Today still counts as "in progress": the streak only breaks once a full day is missed.
-      let streak = 0
-      let d = total(today) >= target ? today : addDays(today, -1)
-      while (target > 0 && total(d) >= target) {
-        streak++
-        d = addDays(d, -1)
-      }
-
+      const totals = dailyTotals(await db.pushupSets.toArray())
+      const streak = currentStreak(totals, today, settings)
       let best = 0
-      for (const v of byDay.values()) best = Math.max(best, v)
-
+      for (const v of totals.values()) best = Math.max(best, v)
       const sinceMonday = (fromDayKey(today).getDay() + 6) % 7
       let week = 0
-      for (let i = 0; i <= sinceMonday; i++) week += total(addDays(today, -i))
-
+      for (let i = 0; i <= sinceMonday; i++) week += totals.get(addDays(today, -i)) ?? 0
       return { streak, best, week }
-    }, [today, target]) ?? { streak: 0, best: 0, week: 0 }
+    }, [today, settings]) ?? { streak: 0, best: 0, week: 0 }
   )
+}
+
+/** Ticks every `ms` so timers can re-render. */
+export function useNow(ms = 1000): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), ms)
+    return () => window.clearInterval(t)
+  }, [ms])
+  return now
 }

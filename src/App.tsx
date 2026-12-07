@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { TabBar, type Tab } from './components/TabBar'
-import { Placeholder } from './screens/Placeholder'
+import { Gym } from './screens/Gym'
+import { Settings } from './screens/Settings'
+import { Stats } from './screens/Stats'
 import { Today } from './screens/Today'
 
 const VALID: Tab[] = ['today', 'gym', 'stats', 'settings']
@@ -29,15 +31,9 @@ export default function App() {
     <div className="app">
       <main className="app__main">
         {tab === 'today' && <Today onGo={go} />}
-        {tab === 'gym' && (
-          <Placeholder eyebrow="Workouts" title="Gym" note="Gym sessions, exercises and templates arrive in step 3." />
-        )}
-        {tab === 'stats' && (
-          <Placeholder eyebrow="Progress" title="Stats" note="Streaks, heatmap, charts and records arrive in step 4." />
-        )}
-        {tab === 'settings' && (
-          <Placeholder eyebrow="Preferences" title="Settings" note="Daily target, reminders and backup arrive in later steps." />
-        )}
+        {tab === 'gym' && <Gym />}
+        {tab === 'stats' && <Stats />}
+        {tab === 'settings' && <Settings />}
       </main>
       <TabBar active={tab} onChange={go} />
     </div>

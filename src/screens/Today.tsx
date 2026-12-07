@@ -33,7 +33,7 @@ export function Today({ onGo }: { onGo: (t: Tab) => void }) {
   const today = useToday()
   const hour = useHour()
   const sets = useDaySets(today)
-  const stats = usePushupStats(today, target)
+  const stats = usePushupStats(today, settings)
   const total = sets.reduce((s, x) => s + x.count, 0)
   const left = Math.max(target - total, 0)
   const avgSet = sets.length ? Math.round(total / sets.length) : 0
@@ -70,9 +70,6 @@ export function Today({ onGo }: { onGo: (t: Tab) => void }) {
       <header className="hero">
         <div className="hero__top">
           <span className="hero__date">{dateLabel}</span>
-          <button type="button" className="icon-btn icon-btn--glass" aria-label="Settings" onClick={() => onGo('settings')}>
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></svg>
-          </button>
         </div>
         <h1 className="hero__title">{greeting(hour)}</h1>
         <p className="hero__sub">{pep(total, target)}</p>

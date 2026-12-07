@@ -15,6 +15,7 @@ export interface GymSession {
   day: string
   start: number
   end?: number // undefined while the session is in progress
+  exerciseIds: string[] // exercises in this workout, in display order
   notes?: string
 }
 
@@ -35,6 +36,8 @@ export interface Exercise {
   custom?: boolean
 }
 
+export const CATEGORIES: Exercise['category'][] = ['chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'cardio', 'other']
+
 /** A reusable list of exercises, e.g. "Push day". */
 export interface WorkoutTemplate {
   id: string
@@ -48,6 +51,8 @@ export interface Settings {
   reminderTimes: string[] // "HH:MM"
   gymWeeklyGoal: number
   freezesPerMonth: number
+  /** Target changes over time, so old days are judged by the target they had. */
+  targetHistory?: Array<{ from: string; target: number }>
 }
 
 export const DEFAULT_SETTINGS: Settings = {
