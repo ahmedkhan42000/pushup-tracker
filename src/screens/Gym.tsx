@@ -36,6 +36,9 @@ function fmtMinutes(ms: number) {
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
+/** Show a validation problem (e.g. a 5000 kg weight) instead of failing silently. */
+const showError = (e: unknown) => alert(e instanceof Error ? e.message : 'Something went wrong.')
+
 export function Gym() {
   const settings = useSettings()
   const today = useToday()
@@ -216,7 +219,7 @@ function ActiveWorkout({
               className="btn btn--glass btn--sm"
               onClick={() => {
                 const name = prompt('Template name (e.g. Push day)')
-                if (name?.trim()) void saveTemplate(name, session.exerciseIds)
+                if (name?.trim()) saveTemplate(name, session.exerciseIds).catch(showError)
               }}
             >
               Save as template
@@ -247,7 +250,7 @@ function ExerciseCard({ sessionId, exercise, sets }: { sessionId: string; exerci
     const r = Number(reps)
     const w = weight.trim() === '' ? undefined : Number(weight)
     if (!Number.isFinite(r) || r <= 0 || (w != null && (!Number.isFinite(w) || w < 0))) return
-    void addGymSet(sessionId, exercise.id, Math.round(r), w)
+    addGymSet(sessionId, exercise.id, Math.round(r), w).catch(showError)
   }
 
   return (
@@ -289,7 +292,7 @@ function ExerciseCard({ sessionId, exercise, sets }: { sessionId: string; exerci
           <input type="number" inputMode="numeric" min={1} value={reps} onChange={(e) => setReps(e.target.value)} onFocus={(e) => e.target.select()} />
         </label>
         <label>
-          <span>Weight (kg)</span>
+          <span>Weight kg</span>
           <input
             type="number"
             inputMode="decimal"
@@ -334,7 +337,7 @@ function ExercisePicker({
 
   return (
     <Sheet open={open} title="Add exercise" onClose={onClose}>
-      <input className="search" type="search" placeholder="Search or type a new exercise" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="search" type="search" maxLength={60} placeholder="Search or type a new exercise" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="chips chips--scroll">
         {(['all', ...CATEGORIES] as const).map((c) => (
           <button key={c} type="button" className={`chip ${cat === c ? 'is-on' : ''}`} onClick={() => setCat(c)}>
@@ -349,9 +352,13 @@ function ExercisePicker({
               type="button"
               className="picklist__new"
               onClick={async () => {
-                const id = await addCustomExercise(q, cat === 'all' ? 'other' : cat)
-                setQ('')
-                onPick(id)
+                try {
+                  const id = await addCustomExercise(q, cat === 'all' ? 'other' : cat)
+                  setQ('')
+                  onPick(id)
+                } catch (e) {
+                  showError(e)
+                }
               }}
             >
               + Create “{q.trim()}”

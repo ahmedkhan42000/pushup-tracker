@@ -968,7 +968,12 @@ button svg {
   align-items: end;
 }
 
+.addset label span {
+  white-space: nowrap;
+}
+
 .addset label {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
