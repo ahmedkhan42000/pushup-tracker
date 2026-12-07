@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
-import { db, DEFAULT_SETTINGS, type Settings } from './db'
-import { dayKey } from './lib/date'
+import { db, DEFAULT_SETTINGS, type PushupSet, type Settings } from './db'
+import { addDays, dayKey, fromDayKey } from './lib/date'
 
 /**
  * Today's day key. Rolls over at midnight and when the app comes back to the
@@ -24,17 +24,63 @@ export function useToday(): string {
   return today
 }
 
+/** Current hour (0-23); refreshed whenever the app is reopened. */
+export function useHour(): number {
+  const [hour, setHour] = useState(() => new Date().getHours())
+  useEffect(() => {
+    const refresh = () => setHour(new Date().getHours())
+    document.addEventListener('visibilitychange', refresh)
+    const timer = window.setInterval(refresh, 5 * 60_000)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      window.clearInterval(timer)
+    }
+  }, [])
+  return hour
+}
+
 /** Current settings; re-renders automatically when they change. */
 export function useSettings(): Settings {
   return useLiveQuery(() => db.settings.get('main'), []) ?? DEFAULT_SETTINGS
 }
 
-/** Total pushups logged on a given day; updates live. */
-export function usePushupTotal(day: string): number {
+/** All sets logged on a day, newest first; updates live. */
+export function useDaySets(day: string): PushupSet[] {
   return (
-    useLiveQuery(
-      async () => (await db.pushupSets.where('day').equals(day).toArray()).reduce((s, x) => s + x.count, 0),
-      [day],
-    ) ?? 0
+    useLiveQuery(async () => (await db.pushupSets.where('day').equals(day).sortBy('ts')).reverse(), [day]) ?? []
+  )
+}
+
+export interface PushupStats {
+  streak: number // days in a row the target was hit
+  best: number // highest daily total ever
+  week: number // total since Monday
+}
+
+/** Streak, best day and this-week total. */
+export function usePushupStats(today: string, target: number): PushupStats {
+  return (
+    useLiveQuery(async () => {
+      const byDay = new Map<string, number>()
+      await db.pushupSets.each((s) => byDay.set(s.day, (byDay.get(s.day) ?? 0) + s.count))
+      const total = (d: string) => byDay.get(d) ?? 0
+
+      // Today still counts as "in progress": the streak only breaks once a full day is missed.
+      let streak = 0
+      let d = total(today) >= target ? today : addDays(today, -1)
+      while (target > 0 && total(d) >= target) {
+        streak++
+        d = addDays(d, -1)
+      }
+
+      let best = 0
+      for (const v of byDay.values()) best = Math.max(best, v)
+
+      const sinceMonday = (fromDayKey(today).getDay() + 6) % 7
+      let week = 0
+      for (let i = 0; i <= sinceMonday; i++) week += total(addDays(today, -i))
+
+      return { streak, best, week }
+    }, [today, target]) ?? { streak: 0, best: 0, week: 0 }
   )
 }

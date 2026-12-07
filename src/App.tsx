@@ -28,7 +28,7 @@ export default function App() {
   return (
     <div className="app">
       <main className="app__main">
-        {tab === 'today' && <Today />}
+        {tab === 'today' && <Today onGo={go} />}
         {tab === 'gym' && (
           <Placeholder eyebrow="Workouts" title="Gym" note="Gym sessions, exercises and templates arrive in step 3." />
         )}
