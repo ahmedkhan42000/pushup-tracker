@@ -7,7 +7,6 @@
 const CLOUD_URL = "__CLOUD_URL__"
 const CLOUD_KEY = "__CLOUD_KEY__"
 const SYNC_KEY = "__SYNC_KEY__"
-const APP_URL = "__APP_URL__"
 
 function dayKey(d) {
   const p = (n) => String(n).padStart(2, "0")
@@ -34,7 +33,6 @@ async function notify(title, body) {
   const n = new Notification()
   n.title = title
   n.body = body
-  n.openURL = APP_URL
   n.threadIdentifier = "pushup-reminders"
   n.sound = "default"
   await n.schedule()

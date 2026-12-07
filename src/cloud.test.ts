@@ -9,7 +9,6 @@ const VALUES = {
   cloudUrl: 'https://abc.supabase.co',
   cloudKey: 'anon-key',
   syncKey: '11111111-2222-4333-8444-555555555555',
-  appUrl: 'https://me.github.io/pushup-tracker/',
 }
 
 /* ---------- Summary sent to the cloud ---------- */
@@ -55,14 +54,14 @@ describe('Scriptable script templates', () => {
     ['reminder', reminderTemplate],
   ])('%s script gets every value filled in and stays valid JavaScript', (_name, tpl) => {
     const code = fillScript(tpl, VALUES)
-    expect(code).not.toMatch(/__(CLOUD_URL|CLOUD_KEY|SYNC_KEY|APP_URL)__/)
+    expect(code).not.toMatch(/__(CLOUD_URL|CLOUD_KEY|SYNC_KEY)__/)
     expect(code).toContain(JSON.stringify(VALUES.syncKey))
     const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor
     expect(() => new AsyncFunction(code)).not.toThrow()
   })
 
   it('a value containing quotes cannot break out of its string', () => {
-    const code = fillScript(reminderTemplate, { ...VALUES, appUrl: 'x"; globalThis.pwned = 1; "' })
+    const code = fillScript(reminderTemplate, { ...VALUES, syncKey: 'x"; globalThis.pwned = 1; "' })
     const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor
     expect(() => new AsyncFunction(code)).not.toThrow()
     expect(code).toContain(JSON.stringify('x"; globalThis.pwned = 1; "'))
@@ -143,7 +142,7 @@ describe('reminder script (simulated iPhone)', () => {
   it('behind target → notifies with how many are left and the streak', async () => {
     const { sent } = await runReminder(status({ total: 40 }))
     expect(sent).toEqual([
-      { title: '60 pushups to go', body: '40/100 done today. Keep your 3-day streak alive 🔥', openURL: VALUES.appUrl },
+      { title: '60 pushups to go', body: '40/100 done today. Keep your 3-day streak alive 🔥' },
     ])
   })
 
@@ -233,7 +232,7 @@ describe('widget script (simulated iPhone)', () => {
     expect(texts).toContain('"40"')
     expect(texts).toContain('"60 to go"')
     expect(texts).toContain('"🔥 3 day streak"')
-    expect(log).toContain(`ListWidget.url=${VALUES.appUrl}`)
+    expect(log.some((l) => l.startsWith('ListWidget.url='))).toBe(false)
     expect(log).toContain('setWidget')
   })
 

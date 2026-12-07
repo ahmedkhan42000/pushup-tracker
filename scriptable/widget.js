@@ -6,7 +6,6 @@
 const CLOUD_URL = "__CLOUD_URL__"
 const CLOUD_KEY = "__CLOUD_KEY__"
 const SYNC_KEY = "__SYNC_KEY__"
-const APP_URL = "__APP_URL__"
 
 const ORANGE_A = new Color("#ff8a3d")
 const ORANGE_B = new Color("#f2540c")
@@ -82,7 +81,8 @@ function baseWidget() {
   g.startPoint = new Point(0, 0)
   g.endPoint = new Point(1, 1)
   w.backgroundGradient = g
-  w.url = APP_URL
+  // No tap link: iPhone would open it in the default browser (a separate, empty copy),
+  // not in the home-screen app. Open the app from its own icon.
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000)
   return w
 }

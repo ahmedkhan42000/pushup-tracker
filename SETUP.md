@@ -56,7 +56,7 @@ Takes about 20–30 minutes the first time.
 5. Go to your home screen → press and hold an empty spot → **Edit → Add Widget** → **Scriptable** → choose **small** or **medium** → **Add Widget**.
 6. While the icons are wiggling, tap the new widget → **Script: Pushup Widget**. Tap outside to finish.
 
-Tapping the widget opens the Pushups app. iPhone refreshes widgets on its own schedule, usually every 15–30 minutes.
+Open the app from the **Pushups** icon, not by tapping the widget (iPhone can't open a home-screen web app from a widget, so a tap would open an empty copy in your browser). iPhone refreshes widgets on its own schedule, usually every 15–30 minutes.
 
 ## Step 5: Smart reminders
 
